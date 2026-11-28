@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install-Base Revenue Calculator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Size the gap between your net revenue retention and your target, lever by lever. Built by Rob Gentile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<style>
+/* Layout: finance-readout tool, same kit as the Enablement Impact ROI. Inputs (left) beside live results (right):
+   retention today, the gap, a diverging ARR bridge, then lever-by-lever paths. Copyable readout and Rob's note below. */
+:root{
+  --bg:#F4F6F3; --surface:#FFFFFF; --ink:#10211B; --muted:#56665F; --rule:#D8E0DA;
+  --accent:#0F5A45; --accent-soft:#E3EFE9; --gold:#9A7B26; --gold-lit:#D8B860; --gold-soft:#F5EEDB;
+  --brand:#073A2C; --brand-2:#0B4A39; --brand-ink:#FFFFFF; --brand-muted:#FFFFFF;
+  --gap:#B0500D; --gap-soft:#FBEEE4; --good:#0F5A45; --good-soft:#E3EFE9;
+  --f-display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1512; --surface:#12201B; --ink:#E6EEE9; --muted:#9DB0A7; --rule:#243A32;
+    --accent:#6CC6A0; --accent-soft:#16302A; --gold:#D8B860; --gold-soft:#2E2817;
+    --brand:#0A2A21; --brand-2:#0F3A2E; --brand-ink:#FFFFFF; --brand-muted:#FFFFFF;
+    --gap:#F18C4C; --gap-soft:#34231A; --good:#6CC6A0; --good-soft:#16302A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1512; --surface:#12201B; --ink:#E6EEE9; --muted:#9DB0A7; --rule:#243A32;
+  --accent:#6CC6A0; --accent-soft:#16302A; --gold:#D8B860; --gold-soft:#2E2817;
+  --brand:#0A2A21; --brand-2:#0F3A2E; --brand-ink:#FFFFFF; --brand-muted:#FFFFFF;
+  --gap:#F18C4C; --gap-soft:#34231A; --good:#6CC6A0; --good-soft:#16302A; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.inner{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.05;text-wrap:balance;letter-spacing:-0.015em}
+p{margin:0}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.top{border-bottom:1px solid var(--rule);background:var(--surface)}
+.top .inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.kit{font-family:var(--f-display);font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px}
+.kit .mark{display:inline-grid;place-items:center;width:28px;height:28px;background:var(--ink);color:var(--bg);font:700 12px var(--f-mono)}
+.by{display:flex;align-items:center;gap:10px;text-align:right}
+.by b{display:block;font-size:14px}
+.by span{font-size:12.5px;color:var(--muted)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 13px var(--f-mono);overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+.hero .inner{padding-block:36px 28px;display:flex;flex-direction:column;gap:14px}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hero p.lede{font-size:18px;color:var(--muted);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:12.5px;padding:4px 10px;border:1px solid var(--rule);background:var(--surface);color:var(--muted)}
+
+.work .inner{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.15fr);gap:24px;align-items:start;padding-block:0 40px}
+.panel{background:var(--surface);border:1px solid var(--rule)}
+form.panel{padding:6px 20px 20px}
+fieldset{border:0;margin:0;padding:16px 0 4px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:12px}
+fieldset:last-of-type{border-bottom:0}
+legend{font-family:var(--f-display);font-weight:700;font-size:17px;padding:0;margin-bottom:4px;display:flex;gap:8px;align-items:baseline}
+legend .n{font:600 12px var(--f-mono);color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 140px;gap:12px;align-items:center}
+.row label{font-size:14px;font-weight:500}
+.row small,.help{display:block;font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.4}
+.in{position:relative;display:flex;align-items:center}
+.in input{width:100%;font:600 15px var(--f-mono);font-variant-numeric:tabular-nums;padding:8px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px;text-align:right}
+.in .u{position:absolute;font:600 13px var(--f-mono);color:var(--muted);pointer-events:none}
+.in .u.pre{left:10px} .in .u.post{right:10px}
+.in.has-pre input{padding-left:24px} .in.has-post input{padding-right:28px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.example{font-size:12px;color:var(--gold);font-family:var(--f-mono);padding-top:12px}
+
+.results{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+.headline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.headline > div{padding:20px 22px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.headline > div + div{border-left:1px solid var(--rule)}
+.headline .k{font-size:13px;color:var(--muted)}
+.headline .v{font:700 clamp(36px,5vw,54px)/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.headline .v.gap{color:var(--gap)} .headline .v.good{color:var(--good)}
+.headline .sub{font-size:13.5px;color:var(--muted)}
+
+.bridge{padding:18px 22px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--rule)}
+.bridge .cap{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.drow{display:grid;grid-template-columns:128px minmax(0,1fr) 74px;gap:12px;align-items:center;font-size:13px}
+.drow .lab{font-weight:600}
+.dtrack{height:18px;position:relative;background:var(--bg)}
+.dzero{position:absolute;top:-4px;bottom:-4px;width:1.5px;background:var(--ink)}
+.dbar{position:absolute;top:0;bottom:0;transition:left .25s ease,width .25s ease}
+.dbar.neg{background:var(--gap)} .dbar.pos{background:var(--accent)} .dbar.net{background:var(--ink)}
+.dbar.need{background:transparent;border:2px dashed var(--gap)}
+.drow .val{font:600 13px var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.drow.sum{border-top:1px solid var(--rule);padding-top:8px}
+
+.levers{padding:16px 22px 6px}
+.levers h3{font-size:17px;margin-bottom:8px}
+.ltbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.ltbl th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule)}
+.ltbl td{padding:10px 8px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.ltbl td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ltbl .move{font-weight:700}
+.ltbl tr.bal td{background:var(--accent-soft)}
+.ltbl tr.bal td:first-child{padding-left:8px}
+.lt-wrap{overflow-x:auto}
+.insight{padding:14px 22px 18px;font-size:15px;line-height:1.55}
+.insight a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+
+.after .inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding-block:8px 48px;align-items:start}
+.readout{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.readout h2{font-size:24px}
+textarea{width:100%;min-height:250px;resize:vertical;font:500 13.5px/1.6 var(--f-mono);padding:14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:3px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:600 14px var(--f-body);padding:10px 16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;border-radius:3px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{filter:brightness(1.12)}
+.note{padding:22px;display:flex;flex-direction:column;gap:14px;background:var(--accent-soft);border-color:transparent}
+.note h2{font-size:24px}
+.note .who{display:flex;gap:12px;align-items:center;border-top:1px solid var(--rule);padding-top:14px}
+.note .who .avatar{width:48px;height:48px;font-size:15px;background:var(--surface)}
+.note .who p{font-size:13.5px;color:var(--muted)}
+.note .who b{color:var(--ink)}
+.method{border-top:1px solid var(--rule)}
+.method .inner{padding-block:20px 36px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.method p{max-width:90ch}
+
+@media (max-width:900px){
+  .work .inner,.after .inner{grid-template-columns:1fr}
+  .results{position:static}
+}
+@media (max-width:480px){
+  .row{grid-template-columns:1fr 120px}
+  .headline{grid-template-columns:1fr}
+  .headline > div + div{border-left:0;border-top:1px solid var(--rule)}
+  .drow{grid-template-columns:92px minmax(0,1fr) 64px}
+  .by div{display:none}
+}
+@media (prefers-reduced-motion:reduce){.dbar{transition:none}}
+
+/* ---- frame: header with the company mark, a credibility rail on wide screens, a slim name strip on narrow ones ---- */
+.top{background:var(--surface);border-bottom:1px solid var(--rule)}
+.top .inner{max-width:1320px;padding-block:12px}
+.co-mark{display:inline-flex;align-items:center;gap:10px;color:var(--accent);text-decoration:none;min-height:32px}
+.co-mark img{max-height:34px;max-width:180px;width:auto;display:block}
+.co-mark .wm{font:800 13.5px var(--f-display);letter-spacing:.24em;text-transform:uppercase}
+.co-mark .wm::before{content:"";display:inline-block;width:18px;height:2px;background:var(--gold);vertical-align:middle;margin-right:10px}
+a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
+.tagline{font:600 11px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);text-align:right}
+.shell{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr)}
+.main .inner{max-width:none;padding-left:0;padding-right:0}
+.method .inner{max-width:1320px}
+.frame{background:var(--brand);color:var(--brand-ink);margin:16px 0 0;padding:12px 14px;display:flex;align-items:center;gap:12px;border-radius:4px}
+.frame .id{display:flex;align-items:center;gap:12px;min-width:0}
+.frame .id b{display:block;font:700 16px var(--f-display);color:var(--brand-ink)}
+.frame .id span.l{display:block;font-size:12.5px;color:var(--brand-muted)}
+.frame .avatar{background:var(--brand-2);color:var(--gold-lit);border:1.5px solid var(--gold-lit)}
+.career{display:none}
+.career .yrs{font:600 11px var(--f-mono);letter-spacing:.09em;text-transform:uppercase;margin-bottom:8px}
+.career ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.career li{position:relative;padding-left:15px;font-size:14px;line-height:1.4}
+.career li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:2px;background:var(--accent)}
+.career li small{display:block;font-size:12.5px;line-height:1.4;margin-top:2px;opacity:.82}
+.frame .career li small{opacity:1}
+.frame .career{color:var(--brand-ink)}
+.frame .career .yrs{color:var(--gold-lit)}
+.frame .career li::before{background:var(--gold-lit)}
+.note .who .career{display:block;margin-bottom:14px}
+.note .who .career .yrs{color:var(--muted)}
+.frame .intro,.frame .proof,.frame .frame-cta{display:none}
+.proof{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.proof li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:baseline}
+.proof .pn{font:700 18px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+.proof .pt{font-size:13.5px;line-height:1.4}
+.frame .proof .pn{color:var(--gold-lit)}
+.frame .proof .pt{color:var(--brand-ink)}
+.btn.gold{background:var(--gold-lit);border-color:var(--gold-lit);color:#14130C}
+.frame .linkish{color:var(--brand-muted);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.note .who{align-items:flex-start}
+.note .who .intro{font-size:14px;color:var(--ink);margin-bottom:12px}
+.note .who .proof{margin-top:2px}
+
+@media (min-width:1200px){
+  .shell{grid-template-columns:272px minmax(0,1fr);column-gap:36px;padding-top:28px}
+  .frame{position:sticky;top:20px;align-self:start;margin:0;padding:24px 22px;flex-direction:column;align-items:stretch;gap:18px}
+  .frame .id{flex-direction:column;align-items:flex-start;gap:12px}
+  .frame .avatar{width:76px;height:76px;font-size:22px}
+  .frame .id b{font-size:21px}
+  .frame .intro{display:block;font-size:14px;line-height:1.5;color:var(--brand-ink);border-top:1px solid rgba(243,235,211,.18);padding-top:16px}
+  .frame .proof{display:flex}
+  .frame .career{display:block}
+  .frame .frame-cta{display:flex;flex-direction:column;align-items:flex-start;gap:10px;border-top:1px solid rgba(243,235,211,.18);padding-top:18px}
+  .frame .frame-cta .btn{width:100%;justify-content:center}
+  .hero .inner{padding-top:4px}
+  .note .who{display:none}
+}
+@media (max-width:480px){ .tagline{display:none} }
+
+/* ---- phone: a pinned result bar that updates live and jumps to the results ---- */
+.peek{display:none}
+@media (max-width:899px){
+  .peek{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--brand);color:var(--brand-ink);border-radius:6px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.2);transition:opacity .2s ease,transform .2s ease}
+  .peek .k{font-size:13px;color:var(--brand-muted)}
+  .peek .v{font:700 19px var(--f-mono);color:var(--gold-lit);font-variant-numeric:tabular-nums}
+  .peek.off{opacity:0;transform:translateY(10px);pointer-events:none}
+  body{padding-bottom:76px}
+}
+
+/* ---- embed mode (?embed=1): the website supplies the frame ---- */
+.mode-embed .top,.mode-embed .frame,.mode-embed .note .who{display:none !important}
+.mode-embed .shell{grid-template-columns:minmax(0,1fr) !important;padding-top:0 !important}
+.mode-embed .hero .inner{padding-top:20px}
+.mode-embed .method .inner{padding-block:16px 24px}
+
+/* ---- headline mode (?v=headline): show the diagnosis, hold the rest for the walk-through ---- */
+.headline-only{display:none}
+.mode-headline .full-only{display:none !important}
+.mode-headline .headline-only{display:block}
+.mode-headline .after .inner{grid-template-columns:minmax(0,1fr);max-width:760px}
+.walk{margin:4px 0 0;padding:0;list-style:none;counter-reset:w;display:flex;flex-direction:column;gap:10px}
+.walk li{counter-increment:w;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.45}
+.walk li::before{content:counter(w);font:700 13px var(--f-mono);color:var(--accent);border:1.5px solid var(--accent);border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<script>
+/* Versions: plain link = everything. ?v=headline = headline only, the rest saved for the walk-through (A/B Play 2).
+   ?embed=1 = no header or side rail, for placing inside his website, which supplies the frame. Both can combine. */
+(function(){try{var q=new URLSearchParams(location.search),c=document.documentElement.classList;if(q.get("v")==="headline")c.add("mode-headline");if(q.get("embed")==="1")c.add("mode-embed");}catch(e){}})();
+</script>
+
+<header class="top">
+  <div class="inner" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+    <span class="co-mark js-co-mark"><span class="wm js-co">Hawk Enterprises</span></span>
+    <span class="tagline">From Research to Revenue</span>
+  </div>
+</header>
+
+<div class="shell">
+<aside class="frame" aria-label="About the author">
+  <div class="id">
+    <span class="avatar js-avatar">RG</span>
+    <div><b class="js-name">Rob Gentile</b><span class="l js-line">Revenue enablement leader</span></div>
+  </div>
+  <p class="intro js-intro"></p>
+  <div class="career js-career"></div>
+  <ul class="proof js-proof"></ul>
+  <div class="frame-cta">
+    <a class="btn gold js-primary" href="https://www.linkedin.com/in/rob-gentile" target="_blank" rel="noopener">Message Rob to walk through it ↗</a>
+    <a class="linkish js-secondary" href="https://www.linkedin.com/in/rob-gentile" target="_blank" rel="noopener" hidden>Or message him on LinkedIn ↗</a>
+  </div>
+</aside>
+<main class="main">
+
+<section class="hero">
+  <div class="inner">
+    <span class="eyebrow">For CROs and revenue leaders</span>
+    <h1>Install-Base Revenue Calculator</h1>
+    <p class="lede">See the gap between your net revenue retention and your <span class="js-year">2027</span> target in dollars, and how far churn, renewal uplift or expansion would have to move to close it.</p>
+    <div class="chips"><span>About 2 minutes</span><span>No sign-up</span><span>Your numbers stay in your browser</span></div>
+  </div>
+</section>
+
+<section class="work">
+  <div class="inner">
+    <form class="panel" id="f" autocomplete="off" onsubmit="return false">
+      <p class="example">Filled in with example numbers. Replace them with yours.</p>
+      <fieldset>
+        <legend><span class="n">1</span>Your customer base</legend>
+        <div class="row"><label for="arr">ARR from existing customers going into the year<small>In millions</small></label><div class="in has-pre has-post"><span class="u pre">$</span><input id="arr" type="number" inputmode="decimal" min="0" step="5" value="200"><span class="u post">M</span></div></div>
+        <div class="row"><label for="year">Plan year</label><div class="in"><input id="year" type="number" inputmode="numeric" min="2000" max="2100" step="1" value="2027"></div></div>
+      </fieldset>
+      <fieldset>
+        <legend><span class="n">2</span>How it behaves today</legend>
+        <div class="row"><label for="churn">Gross churn<small>ARR lost to cancellations and downgrades in a year, as a share of starting ARR</small></label><div class="in has-post"><input id="churn" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="10"><span class="u post">%</span></div></div>
+        <div class="row"><label for="up">Price uplift at renewal<small>Average increase on contracts that renew</small></label><div class="in has-post"><input id="up" type="number" inputmode="decimal" min="0" step="0.5" value="3"><span class="u post">%</span></div></div>
+        <div class="row"><label for="exp">Expansion<small>New ARR from existing customers (upsell, cross-sell, seats), as a share of starting ARR</small></label><div class="in has-post"><input id="exp" type="number" inputmode="decimal" min="0" step="0.5" value="8"><span class="u post">%</span></div></div>
+      </fieldset>
+      <fieldset>
+        <legend><span class="n">3</span>Your target</legend>
+        <div class="row"><label for="target">Net revenue retention target<small>What you've committed to for the year</small></label><div class="in has-post"><input id="target" type="number" inputmode="decimal" min="0" step="1" value="105"><span class="u post">%</span></div></div>
+      </fieldset>
+    </form>
+
+    <div class="panel results" id="res" aria-live="polite">
+      <div class="headline">
+        <div><span class="k">Net revenue retention today</span><span class="v" id="o_nrr">100.7%</span><span class="sub" id="o_end">Base ends the year at $201.4M</span></div>
+        <div><span class="k">Gap to your target</span><span class="v gap" id="o_gap">$8.6M</span><span class="sub" id="o_tgt">Target 105% = $210.0M</span></div>
+      </div>
+
+      <div class="bridge" role="img" aria-label="How the customer base changes over the year compared with what the target needs">
+        <div class="cap"><span>How the base moves in a year</span><span id="o_scale">Bars share one scale</span></div>
+        <div class="drow"><span class="lab">Churn</span><div class="dtrack"><div class="dzero js-zero"></div><div class="dbar neg" id="d_churn"></div></div><span class="val" id="v_churn">−$20.0M</span></div>
+        <div class="drow"><span class="lab">Renewal uplift</span><div class="dtrack"><div class="dzero js-zero"></div><div class="dbar pos" id="d_up"></div></div><span class="val" id="v_up">+$5.4M</span></div>
+        <div class="drow"><span class="lab">Expansion</span><div class="dtrack"><div class="dzero js-zero"></div><div class="dbar pos" id="d_exp"></div></div><span class="val" id="v_exp">+$16.0M</span></div>
+        <div class="drow sum"><span class="lab">Net change</span><div class="dtrack"><div class="dzero js-zero"></div><div class="dbar net" id="d_net"></div></div><span class="val" id="v_net">+$1.4M</span></div>
+        <div class="drow"><span class="lab">Target needs</span><div class="dtrack"><div class="dzero js-zero"></div><div class="dbar need" id="d_need"></div></div><span class="val" id="v_need">+$10.0M</span></div>
+      </div>
+
+      <div class="levers full-only">
+        <h3>What it would take</h3>
+        <div class="lt-wrap"><table class="ltbl">
+          <thead><tr><th>Lever</th><th>Today</th><th>To close the gap alone</th><th>Each point is worth</th></tr></thead>
+          <tbody>
+            <tr><td>Churn</td><td class="n" id="t_c0">10.0%</td><td class="n move" id="t_c1">5.8%</td><td class="n" id="t_cp">$2.1M</td></tr>
+            <tr><td>Renewal uplift</td><td class="n" id="t_u0">3.0%</td><td class="n move" id="t_u1">7.8%</td><td class="n" id="t_up">$1.8M</td></tr>
+            <tr><td>Expansion</td><td class="n" id="t_e0">8.0%</td><td class="n move" id="t_e1">12.3%</td><td class="n" id="t_ep">$2.0M</td></tr>
+            <tr class="bal"><td>Split three ways</td><td class="n">&nbsp;</td><td colspan="2" id="t_bal">Churn 8.6%, uplift 4.6%, expansion 9.4%</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <p class="insight" id="o_ins">Your base grows 0.7% on its own. Hitting 105% means another <b>$8.6M</b> from customers you already have.</p>
+      <p class="insight headline-only" style="padding-top:0"><a href="#walk">The paths to close it: here's what we'd go through ↓</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="after">
+  <div class="inner">
+    <div class="panel readout full-only">
+      <h2>Your readout</h2>
+      <p class="help" style="font-size:14px">Paste it into your planning doc, a board slide or a note to your team.</p>
+      <textarea id="readout" readonly aria-label="Your readout, ready to copy"></textarea>
+      <div class="btns"><button class="btn" type="button" id="copyBtn">Copy readout</button><span class="help" id="copyMsg" aria-live="polite"></span></div>
+    </div>
+    <div class="panel note" id="walk">
+      <h2><span class="full-only">What the gap is telling you</span><span class="headline-only">What we'd go through</span></h2>
+      <p class="full-only" style="font-size:15.5px">Usually one of these levers is much cheaper to move than the others. Which one depends on why customers leave, how renewals get priced and how your reps run the conversation. I'm glad to walk through your numbers with you and tell you where I'd look first.</p>
+      <div class="headline-only"><p style="font-size:15.5px;margin-bottom:12px">That's the gap. Closing it depends on why your customers leave and how your renewals get priced, which a calculator can't see. In 20 minutes we'd cover:</p>
+        <ol class="walk"><li>Which lever closes your gap fastest, and what one point of each is worth</li><li>A realistic split across churn, renewal uplift and expansion</li><li>Where I'd look first, based on how your renewals actually run</li></ol></div>
+      <div class="btns"><a class="btn js-primary" href="https://www.linkedin.com/in/rob-gentile" target="_blank" rel="noopener">Message Rob to walk through it ↗</a><a class="btn ghost js-secondary" href="https://www.linkedin.com/in/rob-gentile" target="_blank" rel="noopener" hidden>Or message him on LinkedIn ↗</a></div>
+      <div class="who">
+        <span class="avatar js-avatar">RG</span>
+        <div><p class="intro"><b class="js-name" style="display:block;font-size:15.5px;margin-bottom:2px">Rob Gentile</b><span class="js-intro"></span></p><div class="career js-career"></div><ul class="proof js-proof"></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<a class="peek" href="#res"><span class="k">Gap to your target</span><span class="v js-peek"></span><span class="k">See it ↓</span></a>
+
+<footer class="method">
+  <div class="inner">
+    <p><b>How the math works.</b> Net revenue retention = (1 − churn) × (1 + renewal uplift) + expansion. Ending base = starting ARR × net retention. The gap = target ending base − projected ending base. "To close the gap alone" holds the other two levers where they are. "Split three ways" has each lever cover a third of the gap.</p>
+    <p>Each point is worth: churn = ARR × (1 + uplift) × 1%; uplift = ARR × (1 − churn) × 1%; expansion = ARR × 1%. Timing within the year isn't modeled.</p>
+    <p>Nothing you type is sent or stored. © <span class="js-name">Rob Gentile</span> · <span class="js-co-foot">Hawk Enterprises</span></p>
+  </div>
+</footer>
+
+<script>
+/* Rob's headshot, embedded so the file shows it wherever it opens. */
+var ROB_PHOTO = "data:image/jpeg;base64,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";
+
+/* ---- Edit here when hosting. headshot, booking, site and logo are optional; leave "" until he has them. ---- */
+var ROB = {
+  name: "Rob Gentile",
+  line: "Revenue enablement leader",
+  headshot: ROB_PHOTO, // or a hosted image URL
+  booking: "https://calendly.com/robertden1999/30min",
+  linkedin: "https://www.linkedin.com/in/rob-gentile",
+  company: "Hawk Enterprises",
+  site: "https://www.hawkenterprisesconsulting.com",
+  logo: "",
+  intro: "Rob helps revenue leaders find the growth already sitting in their customer base.",
+  years: "20+ years in B2B software",
+  path: [
+    ["Solutions consulting"],
+    ["Sales executive"],
+    ["Account management"],
+    ["Global sales enablement, Oracle NetSuite", "Launches, onboarding, renewal and expansion programs for 2,000+ sellers"]
+  ],
+  proof: [
+    ["−10%", "churn within a year of a renewal program he led"],
+    ["+15%", "expansion revenue after an AI tool launch"],
+    ["+4%", "renewal uplift after a CPQ launch"]
+  ]
+};
+/* ------------------------------------------------------------------------------------------------------------ */
+(function(){
+  function $(id){return document.getElementById(id);}
+  function v(id){var n=parseFloat($(id).value);return isFinite(n)&&n>0?n:0;}
+  function money(n,signed){
+    var a=Math.abs(n),s=n<0?"−$":(signed?"+$":"$");
+    if(a>=1e9) return s+(a/1e9).toFixed(2)+"B";
+    if(a>=1e6) return s+(a/1e6).toFixed(1)+"M";
+    if(a>=1e3) return s+Math.round(a/1e3).toLocaleString("en-US")+"K";
+    return s+Math.round(a).toLocaleString("en-US");
+  }
+  function p(x){return (x*100).toFixed(1)+"%";}
+
+  document.querySelectorAll(".js-name").forEach(function(e){e.textContent=ROB.name;});
+  document.querySelectorAll(".js-line").forEach(function(e){e.textContent=ROB.line;});
+  var first=ROB.name.split(" ")[0];
+  document.querySelectorAll(".js-primary").forEach(function(pri){
+    if(ROB.booking){ pri.href=ROB.booking; pri.textContent="Walk through it with "+first+" · 20 min ↗"; }
+    else { pri.href=ROB.linkedin; pri.textContent="Message "+first+" to walk through it ↗"; }
+  });
+  document.querySelectorAll(".js-secondary").forEach(function(sec){ if(ROB.booking){ sec.href=ROB.linkedin; sec.hidden=false; } });
+  // frame: company mark, intro, proof points (wide screens show them in the rail, narrow screens beside the walk-through button)
+  var mark=document.querySelector(".js-co-mark");
+  if(ROB.site){ var a=document.createElement("a"); a.className="co-mark js-co-mark"; a.href=ROB.site; a.target="_blank"; a.rel="noopener"; a.title=ROB.company+" website"; a.innerHTML=mark.innerHTML; mark.parentNode.replaceChild(a,mark); mark=a; }
+  if(ROB.logo){ var li=new Image(); li.alt=ROB.company; li.src=ROB.logo; li.onload=function(){ mark.textContent=""; mark.appendChild(li); }; }
+  document.querySelectorAll(".js-co").forEach(function(e){e.textContent=ROB.company;});
+  document.querySelectorAll(".js-co-foot").forEach(function(e){ e.textContent=ROB.company; if(ROB.site){ var a=document.createElement("a"); a.href=ROB.site; a.target="_blank"; a.rel="noopener"; a.textContent=ROB.company; e.textContent=""; e.appendChild(a);} });
+  document.querySelectorAll(".js-intro").forEach(function(e){e.textContent=ROB.intro;});
+  document.querySelectorAll(".js-career").forEach(function(box){
+    box.innerHTML="";
+    if(!ROB.path||!ROB.path.length){ box.hidden=true; return; }
+    var h=document.createElement("div"); h.className="yrs"; h.textContent=ROB.years||""; box.appendChild(h);
+    var ul=document.createElement("ul");
+    ROB.path.forEach(function(r){ var li=document.createElement("li"); li.textContent=r[0];
+      if(r[1]){ var sm=document.createElement("small"); sm.textContent=r[1]; li.appendChild(sm); } ul.appendChild(li); });
+    box.appendChild(ul);
+  });
+  document.querySelectorAll(".js-proof").forEach(function(ul){
+    ul.innerHTML="";
+    ROB.proof.forEach(function(p){ var li=document.createElement("li"), n=document.createElement("span"), t=document.createElement("span");
+      n.className="pn"; n.textContent=p[0]; t.className="pt"; t.textContent=p[1]; li.appendChild(n); li.appendChild(t); ul.appendChild(li); });
+  });
+
+  if(ROB.headshot){
+    document.querySelectorAll(".js-avatar").forEach(function(e){
+      var img=new Image(); img.alt=ROB.name; img.src=ROB.headshot; img.onload=function(){e.textContent="";e.appendChild(img);};
+    });
+  }
+
+  function place(el,val,zero,scale){
+    var w=Math.abs(val)*scale;
+    if(val<0){ el.style.left=(zero-w)+"%"; el.style.width=w+"%"; }
+    else { el.style.left=zero+"%"; el.style.width=w+"%"; }
+  }
+
+  function calc(){
+    var arr=v("arr")*1e6, c=Math.min(v("churn"),100)/100, u=v("up")/100, e=v("exp")/100, t=v("target")/100;
+    var yr=Math.round(v("year"))||"";
+    document.querySelectorAll(".js-year").forEach(function(x){x.textContent=yr;});
+
+    var nrr=(1-c)*(1+u)+e;
+    var endB=arr*nrr, tgtB=arr*t, gap=tgtB-endB;
+    var dChurn=-arr*c, dUp=arr*(1-c)*u, dExp=arr*e, dNet=endB-arr, dNeed=tgtB-arr;
+
+    $("o_nrr").textContent=p(nrr);
+    $("o_end").textContent="Base ends the year at "+money(endB);
+    var tgtTxt=(Math.round(v("target")*10)/10)+"%";
+    $("o_tgt").textContent="Target "+tgtTxt+" = "+money(tgtB);
+    var g=$("o_gap");
+    if(gap>0.5){ g.textContent=money(gap); g.className="v gap"; }
+    else { g.textContent="On target"; g.className="v good"; }
+
+    // diverging bridge, one scale
+    var vals=[dChurn,dUp,dExp,dNet,dNeed];
+    var maxNeg=Math.max(0,-Math.min.apply(null,vals)), maxPos=Math.max(0,Math.max.apply(null,vals));
+    var span=maxNeg+maxPos||1, zero=maxNeg/span*100, scale=100/span;
+    document.querySelectorAll(".js-zero").forEach(function(z){z.style.left="calc("+zero+"% - 0.75px)";});
+    place($("d_churn"),dChurn,zero,scale); place($("d_up"),dUp,zero,scale); place($("d_exp"),dExp,zero,scale);
+    place($("d_net"),dNet,zero,scale); place($("d_need"),dNeed,zero,scale);
+    $("v_churn").textContent=money(dChurn,true); $("v_up").textContent=money(dUp,true); $("v_exp").textContent=money(dExp,true);
+    $("v_net").textContent=money(dNet,true); $("v_need").textContent=money(dNeed,true);
+
+    // levers
+    $("t_c0").textContent=p(c); $("t_u0").textContent=p(u); $("t_e0").textContent=p(e);
+    $("t_cp").textContent=money(arr*(1+u)*0.01); $("t_up").textContent=money(arr*(1-c)*0.01); $("t_ep").textContent=money(arr*0.01);
+    var cNeed=1-(t-e)/(1+u), uNeed=(1-c)>0?(t-e)/(1-c)-1:NaN, eNeed=t-(1-c)*(1+u);
+    var balTxt="";
+    if(gap<=0.5){
+      $("t_c1").textContent="on target"; $("t_u1").textContent="on target"; $("t_e1").textContent="on target";
+      balTxt="Already at or above target.";
+    } else {
+      $("t_c1").textContent = cNeed<0 ? "not enough alone" : p(cNeed);
+      $("t_u1").textContent = isFinite(uNeed) ? p(uNeed) : "n/a";
+      $("t_e1").textContent = p(eNeed);
+      var gf=t-nrr, e2=e+gf/3, c2=c-(gf/3)/(1+u), u2=(1-c2)>0?(t-e2)/(1-c2)-1:NaN;
+      balTxt = c2<0 ? "Churn can't carry its third at these numbers; lean on uplift and expansion." :
+        "Churn "+p(c2)+", uplift "+p(u2)+", expansion "+p(e2);
+    }
+    $("t_bal").textContent=balTxt;
+
+    var ins=$("o_ins"), growth=(nrr-1)*100;
+    if(arr<=0){ ins.textContent="Enter your customer base to see the gap."; }
+    else if(gap<=0.5){ ins.innerHTML="You're at or above "+tgtTxt+". Each point of churn you remove from here adds <b>"+money(arr*(1+u)*0.01)+"</b> a year."; }
+    else if(growth>=0){ ins.innerHTML="Your base grows "+growth.toFixed(1)+"% on its own. Hitting "+tgtTxt+" means another <b>"+money(gap)+"</b> from customers you already have."; }
+    else { ins.innerHTML="Your base shrinks "+Math.abs(growth).toFixed(1)+"% before any new logo lands. Hitting "+tgtTxt+" means another <b>"+money(gap)+"</b> from customers you already have."; }
+
+    var lines=[
+      "Install-Base Revenue Readout: "+yr,
+      "",
+      "Starting base: "+money(arr)+" ARR. Churn "+p(c)+", renewal uplift "+p(u)+", expansion "+p(e)+".",
+      "Net revenue retention today: "+p(nrr)+". The base ends the year at "+money(endB)+".",
+      "Target: "+tgtTxt+" = "+money(tgtB)+". "+(gap>0.5?("Gap: "+money(gap)+"."):"At or above target."),
+      ""
+    ];
+    if(gap>0.5){
+      lines.push("To close it with one lever: churn "+p(c)+" → "+(cNeed<0?"not enough alone":p(cNeed))+", or uplift "+p(u)+" → "+(isFinite(uNeed)?p(uNeed):"n/a")+", or expansion "+p(e)+" → "+p(eNeed)+".");
+      lines.push("Split three ways: "+balTxt+".");
+    }
+    lines.push("Each point is worth: churn "+money(arr*(1+u)*0.01)+", uplift "+money(arr*(1-c)*0.01)+", expansion "+money(arr*0.01)+".");
+    lines.push("");
+    lines.push("Built with the Install-Base Revenue Calculator by "+ROB.name+".");
+    $("readout").value=lines.join("\n");
+    document.querySelectorAll(".js-peek").forEach(function(e){e.textContent=$("o_gap").textContent;});
+  }
+
+  ["arr","year","churn","up","exp","target"].forEach(function(id){
+    $(id).addEventListener("input",calc); $(id).addEventListener("change",calc);
+  });
+  calc();
+
+  var peek=document.querySelector(".peek"), resEl=$("res");
+  if(peek&&resEl&&"IntersectionObserver" in window){
+    new IntersectionObserver(function(en){ peek.classList.toggle("off", en[0].isIntersecting); },{threshold:0.15}).observe(resEl);
+  }
+
+  $("copyBtn").addEventListener("click",function(){
+    var tx=$("readout"), msg=$("copyMsg");
+    function ok(){msg.textContent="Copied. Paste it wherever you need it.";}
+    function fb(){try{tx.focus();tx.select();msg.textContent="Selected. Press ⌘C or Ctrl+C to copy.";}catch(err){}}
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx.value).then(ok,fb);} else fb(); }catch(err){fb();}
+  });
+})();
+</script>
+</body>
+</html>
