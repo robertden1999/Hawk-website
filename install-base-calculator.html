@@ -111,6 +111,10 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(-
 .lt-wrap{overflow-x:auto}
 .insight{padding:14px 22px 18px;font-size:15px;line-height:1.55}
 .insight a{color:var(--accent);font-weight:600;text-underline-offset:3px}
+.insight.lead{border-bottom:1px solid var(--rule);font-size:16px}
+.example-res{margin:0;padding:10px 22px;font:500 12.5px var(--f-mono);color:var(--gold);background:var(--gold-soft);border-bottom:1px solid var(--rule)}
+.method summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:6px}
+.method details p{margin-top:6px}
 
 .after .inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding-block:8px 48px;align-items:start}
 .readout{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
@@ -237,7 +241,6 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
 <header class="top">
   <div class="inner" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
     <span class="co-mark js-co-mark"><span class="wm js-co">Hawk Enterprises</span></span>
-    <span class="tagline">From Research to Revenue</span>
   </div>
 </header>
 
@@ -259,9 +262,9 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
 
 <section class="hero">
   <div class="inner">
-    <span class="eyebrow">For CROs and revenue leaders</span>
-    <h1>Install-Base Revenue Calculator</h1>
-    <p class="lede">See the gap between your net revenue retention and your <span class="js-year">2027</span> target in dollars, and how far churn, renewal uplift or expansion would have to move to close it.</p>
+    <span class="eyebrow">Install-Base Revenue Calculator · For CROs and revenue leaders</span>
+    <h1>Will your existing customers get you to your <span class="js-year">2027</span> number?</h1>
+    <p class="lede">Enter six numbers. See how far short you are in dollars, and <b>which lever closes the gap fastest</b>: keeping more customers, raising renewal prices, or selling more to the customers you have.</p>
     <div class="chips"><span>About 2 minutes</span><span>No sign-up</span><span>Your numbers stay in your browser</span></div>
   </div>
 </section>
@@ -269,32 +272,34 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
 <section class="work">
   <div class="inner">
     <form class="panel" id="f" autocomplete="off" onsubmit="return false">
-      <p class="example">Filled in with example numbers. Replace them with yours.</p>
+      <p class="example">Example company: $200M in customer revenue. Change the numbers to see yours.</p>
       <fieldset>
         <legend><span class="n">1</span>Your customer base</legend>
-        <div class="row"><label for="arr">ARR from existing customers going into the year<small>In millions</small></label><div class="in has-pre has-post"><span class="u pre">$</span><input id="arr" type="number" inputmode="decimal" min="0" step="5" value="200"><span class="u post">M</span></div></div>
+        <div class="row"><label for="arr">Yearly revenue from existing customers (ARR)<small>What you start the year with, in millions</small></label><div class="in has-pre has-post"><span class="u pre">$</span><input id="arr" type="number" inputmode="decimal" min="0" step="5" value="200"><span class="u post">M</span></div></div>
         <div class="row"><label for="year">Plan year</label><div class="in"><input id="year" type="number" inputmode="numeric" min="2000" max="2100" step="1" value="2027"></div></div>
       </fieldset>
       <fieldset>
-        <legend><span class="n">2</span>How it behaves today</legend>
-        <div class="row"><label for="churn">Gross churn<small>ARR lost to cancellations and downgrades in a year, as a share of starting ARR</small></label><div class="in has-post"><input id="churn" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="10"><span class="u post">%</span></div></div>
-        <div class="row"><label for="up">Price uplift at renewal<small>Average increase on contracts that renew</small></label><div class="in has-post"><input id="up" type="number" inputmode="decimal" min="0" step="0.5" value="3"><span class="u post">%</span></div></div>
-        <div class="row"><label for="exp">Expansion<small>New ARR from existing customers (upsell, cross-sell, seats), as a share of starting ARR</small></label><div class="in has-post"><input id="exp" type="number" inputmode="decimal" min="0" step="0.5" value="8"><span class="u post">%</span></div></div>
+        <legend><span class="n">2</span>How your customers behave today</legend>
+        <div class="row"><label for="churn">Revenue lost to cancellations and downgrades (gross churn)<small>In a year, as a share of what you started with</small></label><div class="in has-post"><input id="churn" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="10"><span class="u post">%</span></div></div>
+        <div class="row"><label for="up">Average price increase at renewal (renewal uplift)<small>On the contracts that renew</small></label><div class="in has-post"><input id="up" type="number" inputmode="decimal" min="0" step="0.5" value="3"><span class="u post">%</span></div></div>
+        <div class="row"><label for="exp">Revenue from selling more to existing customers (expansion)<small>Upsell, cross-sell and added seats, as a share of what you started with</small></label><div class="in has-post"><input id="exp" type="number" inputmode="decimal" min="0" step="0.5" value="8"><span class="u post">%</span></div></div>
       </fieldset>
       <fieldset>
         <legend><span class="n">3</span>Your target</legend>
-        <div class="row"><label for="target">Net revenue retention target<small>What you've committed to for the year</small></label><div class="in has-post"><input id="target" type="number" inputmode="decimal" min="0" step="1" value="105"><span class="u post">%</span></div></div>
+        <div class="row"><label for="target">Your target for these customers (net revenue retention)<small>105% means ending the year with 5% more revenue from them than you started with</small></label><div class="in has-post"><input id="target" type="number" inputmode="decimal" min="0" step="1" value="105"><span class="u post">%</span></div></div>
       </fieldset>
     </form>
 
     <div class="panel results" id="res" aria-live="polite">
+      <p class="example-res" id="exNote">Showing the example company. Change the numbers to see yours.</p>
       <div class="headline">
-        <div><span class="k">Net revenue retention today</span><span class="v" id="o_nrr">100.7%</span><span class="sub" id="o_end">Base ends the year at $201.4M</span></div>
-        <div><span class="k">Gap to your target</span><span class="v gap" id="o_gap">$8.6M</span><span class="sub" id="o_tgt">Target 105% = $210.0M</span></div>
+        <div><span class="k">How far you are from your target</span><span class="v gap" id="o_gap">$8.6M</span><span class="sub" id="o_tgt">Target 105% = $210.0M</span></div>
+        <div><span class="k">Status quo NRR</span><span class="v" id="o_nrr">100.7%</span><span class="sub" id="o_end">Customers end the year at $201.4M</span></div>
       </div>
+      <p class="insight lead" id="o_ins">Your existing customers grow 0.7% on their own. Hitting 105% means another <b>$8.6M</b> from customers you already have.</p>
 
-      <div class="bridge" role="img" aria-label="How the customer base changes over the year compared with what the target needs">
-        <div class="cap"><span>How the base moves in a year</span><span id="o_scale">Bars share one scale</span></div>
+      <div class="bridge" role="img" aria-label="Where customer revenue comes and goes over the year compared with what the target needs">
+        <div class="cap"><span>Where the money comes and goes in a year</span><span id="o_scale">Bars share one scale</span></div>
         <div class="drow"><span class="lab">Churn</span><div class="dtrack"><div class="dzero js-zero"></div><div class="dbar neg" id="d_churn"></div></div><span class="val" id="v_churn">−$20.0M</span></div>
         <div class="drow"><span class="lab">Renewal uplift</span><div class="dtrack"><div class="dzero js-zero"></div><div class="dbar pos" id="d_up"></div></div><span class="val" id="v_up">+$5.4M</span></div>
         <div class="drow"><span class="lab">Expansion</span><div class="dtrack"><div class="dzero js-zero"></div><div class="dbar pos" id="d_exp"></div></div><span class="val" id="v_exp">+$16.0M</span></div>
@@ -303,18 +308,19 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
       </div>
 
       <div class="levers full-only">
-        <h3>What it would take</h3>
+        <h3>Three ways to close the gap</h3>
+        <p class="help" style="margin-bottom:6px">How far each lever would have to move on its own, with the other two left where they are.</p>
         <div class="lt-wrap"><table class="ltbl">
-          <thead><tr><th>Lever</th><th>Today</th><th>To close the gap alone</th><th>Each point is worth</th></tr></thead>
+          <thead><tr><th>Lever</th><th>Today</th><th>Needed on its own</th><th>Each 1 point is worth</th></tr></thead>
           <tbody>
             <tr><td>Churn</td><td class="n" id="t_c0">10.0%</td><td class="n move" id="t_c1">5.8%</td><td class="n" id="t_cp">$2.1M</td></tr>
             <tr><td>Renewal uplift</td><td class="n" id="t_u0">3.0%</td><td class="n move" id="t_u1">7.8%</td><td class="n" id="t_up">$1.8M</td></tr>
             <tr><td>Expansion</td><td class="n" id="t_e0">8.0%</td><td class="n move" id="t_e1">12.3%</td><td class="n" id="t_ep">$2.0M</td></tr>
-            <tr class="bal"><td>Split three ways</td><td class="n">&nbsp;</td><td colspan="2" id="t_bal">Churn 8.6%, uplift 4.6%, expansion 9.4%</td></tr>
+            <tr class="bal"><td>Or a mix of all three</td><td class="n">&nbsp;</td><td colspan="2" id="t_bal">Churn 8.6%, uplift 4.6%, expansion 9.4%</td></tr>
           </tbody>
         </table></div>
+        <p class="help" style="padding:10px 0 12px">Most companies close the gap with a mix: a little less churn, a little more pricing and a little more expansion.</p>
       </div>
-      <p class="insight" id="o_ins">Your base grows 0.7% on its own. Hitting 105% means another <b>$8.6M</b> from customers you already have.</p>
       <p class="insight headline-only" style="padding-top:0"><a href="#walk">The paths to close it: here's what we'd go through ↓</a></p>
     </div>
   </div>
@@ -330,7 +336,7 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
     </div>
     <div class="panel note" id="walk">
       <h2><span class="full-only">What the gap is telling you</span><span class="headline-only">What we'd go through</span></h2>
-      <p class="full-only" style="font-size:15.5px">Usually one of these levers is much cheaper to move than the others. Which one depends on why customers leave, how renewals get priced and how your reps run the conversation. I'm glad to walk through your numbers with you and tell you where I'd look first.</p>
+      <p class="full-only" style="font-size:15.5px">Usually one of these levers is much cheaper to move than the others. Which one depends on why customers leave, how renewals get priced and how your reps run the conversation. Grab 20 minutes with me, and I'll walk through your numbers and show you how I've moved them in the past.</p>
       <div class="headline-only"><p style="font-size:15.5px;margin-bottom:12px">That's the gap. Closing it depends on why your customers leave and how your renewals get priced, which a calculator can't see. In 20 minutes we'd cover:</p>
         <ol class="walk"><li>Which lever closes your gap fastest, and what one point of each is worth</li><li>A realistic split across churn, renewal uplift and expansion</li><li>Where I'd look first, based on how your renewals actually run</li></ol></div>
       <div class="btns"><a class="btn js-primary" href="https://www.linkedin.com/in/rob-gentile" target="_blank" rel="noopener">Message Rob to walk through it ↗</a><a class="btn ghost js-secondary" href="https://www.linkedin.com/in/rob-gentile" target="_blank" rel="noopener" hidden>Or message him on LinkedIn ↗</a></div>
@@ -349,8 +355,10 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
 
 <footer class="method">
   <div class="inner">
-    <p><b>How the math works.</b> Net revenue retention = (1 − churn) × (1 + renewal uplift) + expansion. Ending base = starting ARR × net retention. The gap = target ending base − projected ending base. "To close the gap alone" holds the other two levers where they are. "Split three ways" has each lever cover a third of the gap.</p>
-    <p>Each point is worth: churn = ARR × (1 + uplift) × 1%; uplift = ARR × (1 − churn) × 1%; expansion = ARR × 1%. Timing within the year isn't modeled.</p>
+    <details><summary>How the math works</summary>
+    <p>Net revenue retention = (1 − churn) × (1 + renewal uplift) + expansion. Ending revenue = starting ARR × net retention. The gap = target ending revenue − projected ending revenue. "Needed on its own" holds the other two levers where they are. "A mix of all three" has each lever cover a third of the gap.</p>
+    <p>Each 1 point is worth: churn = ARR × (1 + uplift) × 1%; uplift = ARR × (1 − churn) × 1%; expansion = ARR × 1%. Timing within the year isn't modeled.</p>
+    </details>
     <p>Nothing you type is sent or stored. © <span class="js-name">Rob Gentile</span> · <span class="js-co-foot">Hawk Enterprises</span></p>
   </div>
 </footer>
@@ -379,8 +387,8 @@ var ROB = {
   ],
   proof: [
     ["−10%", "churn within a year of a renewal program he led"],
-    ["+15%", "expansion revenue after an AI tool launch"],
-    ["+4%", "renewal uplift after a CPQ launch"]
+    ["+7%", "expansion revenue after an AI tool launch"],
+    ["+4%", "average uplift increase after a CPQ renewal launch"]
   ]
 };
 /* ------------------------------------------------------------------------------------------------------------ */
@@ -448,7 +456,7 @@ var ROB = {
     var dChurn=-arr*c, dUp=arr*(1-c)*u, dExp=arr*e, dNet=endB-arr, dNeed=tgtB-arr;
 
     $("o_nrr").textContent=p(nrr);
-    $("o_end").textContent="Base ends the year at "+money(endB);
+    $("o_end").textContent="Customers end the year at "+money(endB);
     var tgtTxt=(Math.round(v("target")*10)/10)+"%";
     $("o_tgt").textContent="Target "+tgtTxt+" = "+money(tgtB);
     var g=$("o_gap");
@@ -478,7 +486,7 @@ var ROB = {
       $("t_u1").textContent = isFinite(uNeed) ? p(uNeed) : "n/a";
       $("t_e1").textContent = p(eNeed);
       var gf=t-nrr, e2=e+gf/3, c2=c-(gf/3)/(1+u), u2=(1-c2)>0?(t-e2)/(1-c2)-1:NaN;
-      balTxt = c2<0 ? "Churn can't carry its third at these numbers; lean on uplift and expansion." :
+      balTxt = c2<0 ? "Churn can't carry its third at these numbers, so lean on pricing and expansion." :
         "Churn "+p(c2)+", uplift "+p(u2)+", expansion "+p(e2);
     }
     $("t_bal").textContent=balTxt;
@@ -486,20 +494,20 @@ var ROB = {
     var ins=$("o_ins"), growth=(nrr-1)*100;
     if(arr<=0){ ins.textContent="Enter your customer base to see the gap."; }
     else if(gap<=0.5){ ins.innerHTML="You're at or above "+tgtTxt+". Each point of churn you remove from here adds <b>"+money(arr*(1+u)*0.01)+"</b> a year."; }
-    else if(growth>=0){ ins.innerHTML="Your base grows "+growth.toFixed(1)+"% on its own. Hitting "+tgtTxt+" means another <b>"+money(gap)+"</b> from customers you already have."; }
-    else { ins.innerHTML="Your base shrinks "+Math.abs(growth).toFixed(1)+"% before any new logo lands. Hitting "+tgtTxt+" means another <b>"+money(gap)+"</b> from customers you already have."; }
+    else if(growth>=0){ ins.innerHTML="Your existing customers grow "+growth.toFixed(1)+"% on their own. Hitting "+tgtTxt+" means another <b>"+money(gap)+"</b> from customers you already have."; }
+    else { ins.innerHTML="Your existing customers shrink "+Math.abs(growth).toFixed(1)+"% before any new customer signs. Hitting "+tgtTxt+" means another <b>"+money(gap)+"</b> from customers you already have."; }
 
     var lines=[
       "Install-Base Revenue Readout: "+yr,
       "",
       "Starting base: "+money(arr)+" ARR. Churn "+p(c)+", renewal uplift "+p(u)+", expansion "+p(e)+".",
-      "Net revenue retention today: "+p(nrr)+". The base ends the year at "+money(endB)+".",
+      "Net revenue retention today: "+p(nrr)+". Customers end the year at "+money(endB)+".",
       "Target: "+tgtTxt+" = "+money(tgtB)+". "+(gap>0.5?("Gap: "+money(gap)+"."):"At or above target."),
       ""
     ];
     if(gap>0.5){
       lines.push("To close it with one lever: churn "+p(c)+" → "+(cNeed<0?"not enough alone":p(cNeed))+", or uplift "+p(u)+" → "+(isFinite(uNeed)?p(uNeed):"n/a")+", or expansion "+p(e)+" → "+p(eNeed)+".");
-      lines.push("Split three ways: "+balTxt+".");
+      lines.push("Or a mix of all three: "+balTxt+(/\.$/.test(balTxt)?"":"."));
     }
     lines.push("Each point is worth: churn "+money(arr*(1+u)*0.01)+", uplift "+money(arr*(1-c)*0.01)+", expansion "+money(arr*0.01)+".");
     lines.push("");
@@ -510,6 +518,7 @@ var ROB = {
 
   ["arr","year","churn","up","exp","target"].forEach(function(id){
     $(id).addEventListener("input",calc); $(id).addEventListener("change",calc);
+    $(id).addEventListener("input",function(){ var n=$("exNote"); if(n) n.hidden=true; });
   });
   calc();
 

@@ -133,6 +133,8 @@ textarea{width:100%;min-height:232px;resize:vertical;font:500 13.5px/1.6 var(--f
 .method{border-top:1px solid var(--rule)}
 .method .inner{padding-block:20px 36px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px;max-width:1120px}
 .method p{max-width:90ch}
+.method summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:6px}
+.method details p{margin-top:6px}
 
 @media (max-width:900px){
   .work .inner,.after .inner{grid-template-columns:1fr}
@@ -304,9 +306,9 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
 
 <section class="hero">
   <div class="inner">
-    <span class="eyebrow">For enablement leaders</span>
-    <h1>Enablement Impact ROI</h1>
-    <p class="lede">Turn one program's results into an ROI case your CRO and go-to-market leaders will believe. It isolates the program's share the way the Phillips ROI Methodology does, counts profit instead of revenue, and includes the time sellers spent in the program.</p>
+    <span class="eyebrow">Enablement Impact ROI · For enablement leaders</span>
+    <h1>Did your enablement program pay for itself?</h1>
+    <p class="lede">Turn one program's results into an ROI case your CRO and go-to-market leaders will believe. This tool isolates the program's share using the Phillips ROI Methodology, counts profit instead of revenue, and includes the time sellers spent in the program.</p>
     <div class="chips"><span>About 2 minutes</span><span>No sign-up</span><span>Your numbers stay in your browser</span></div>
   </div>
 </section>
@@ -314,7 +316,7 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
 <section class="work">
   <div class="inner">
     <form class="panel" id="f" autocomplete="off" onsubmit="return false">
-      <p class="example">Filled in with example numbers. Replace them with yours.</p>
+      <p class="example">Example program: 150 sellers, $1.2M each. Change the numbers to see yours.</p>
 
       <fieldset>
         <legend><span class="n">1</span>The program</legend>
@@ -329,13 +331,13 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
       <fieldset>
         <legend><span class="n">2</span>The result</legend>
         <div class="row"><label for="reps">Sellers in the program</label><div class="in"><input id="reps" type="number" inputmode="numeric" min="0" step="1" value="150"></div></div>
-        <div class="row"><label for="rev">Revenue each seller owns per year<small>Quota, bookings or renewal book, in thousands</small></label><div class="in has-pre has-post"><span class="u pre">$</span><input id="rev" type="number" inputmode="decimal" min="0" step="50" value="1200"><span class="u post">K</span></div></div>
-        <div class="row"><label for="lift">Lift in that number after the program<small>Like for like: the same period year over year (or year to date against the same months last year), or against a group that didn't take it</small></label><div class="in has-post"><input id="lift" type="number" inputmode="decimal" min="0" step="0.5" value="2"><span class="u post">%</span></div></div>
+        <div class="row"><label for="rev">Yearly revenue each seller is responsible for<small>Quota, bookings or renewal book, in thousands</small></label><div class="in has-pre has-post"><span class="u pre">$</span><input id="rev" type="number" inputmode="decimal" min="0" step="50" value="1200"><span class="u post">K</span></div></div>
+        <div class="row"><label for="lift">How much that number went up after the program<small>Compare the same period year over year, or against sellers who didn't take it.</small></label><div class="in has-post"><input id="lift" type="number" inputmode="decimal" min="0" step="0.5" value="2"><span class="u post">%</span></div></div>
       </fieldset>
 
       <fieldset>
-        <legend><span class="n">3</span>Isolate the program's share</legend>
-        <p class="help" style="font-size:13.5px">Sellers will credit their own effort, managers their coaching, marketing its campaigns, and they're all partly right. This step keeps only the part the program can claim: each group's estimate of the program's share, multiplied by how confident they are. The lower of the two counts.</p>
+        <legend><span class="n">3</span>How much of the lift was the program?</legend>
+        <p class="help" style="font-size:13.5px">Sellers credit their own effort, managers their coaching, marketing its campaigns. They're all partly right. Ask sellers and managers how much of the lift came from the program and how sure they are. The more cautious answer counts.</p>
         <div class="iso">
           <div class="iso-h" aria-hidden="true"><span></span><span>Credit to the program</span><span>Confidence</span><span>Counts</span></div>
           <div class="iso-r"><label for="s_share">Sellers' estimate</label>
@@ -364,7 +366,7 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
         <div class="row"><label for="margin">Gross margin<small>We count profit, not revenue</small></label><div class="in has-post"><input id="margin" type="number" inputmode="decimal" min="0" max="100" step="5" value="75"><span class="u post">%</span></div></div>
         <div class="row"><label for="build">Build and delivery cost<small>Content, vendors, tools, enablement team time, in thousands</small></label><div class="in has-pre has-post"><span class="u pre">$</span><input id="build" type="number" inputmode="decimal" min="0" step="10" value="120"><span class="u post">K</span></div></div>
         <div class="row"><label for="hrs">Hours each seller spent in it</label><div class="in"><input id="hrs" type="number" inputmode="decimal" min="0" step="1" value="12"></div></div>
-        <div class="row"><label for="rate">Loaded cost of a seller hour<small>Salary, commission and benefits per hour</small></label><div class="in has-pre"><span class="u pre">$</span><input id="rate" type="number" inputmode="decimal" min="0" step="5" value="100"></div></div>
+        <div class="row"><label for="rate">What one hour of a seller's time costs<small>Salary, commission and benefits per hour</small></label><div class="in has-pre"><span class="u pre">$</span><input id="rate" type="number" inputmode="decimal" min="0" step="5" value="100"></div></div>
       </fieldset>
     </form>
 
@@ -372,12 +374,12 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
       <div class="res-head">
         <span class="k">Return on the program</span>
         <span class="v good" id="o_roi">215%</span>
-        <span class="sub" id="o_bcr">Every $1 spent came back as $3.15 in profit (benefit-cost ratio 3.15:1).</span>
+        <span class="sub" id="o_bcr">Every $1 spent came back as $3.15 in profit.</span>
       </div>
       <div class="stats">
         <div class="stat"><span class="k">Benefit you can defend</span><span class="v" id="o_def">$945K</span></div>
         <div class="stat full-only"><span class="k">Payback</span><span class="v" id="o_pay">3.8 mo</span></div>
-        <div class="stat full-only"><span class="k">Break-even lift</span><span class="v" id="o_be">0.63%</span></div>
+        <div class="stat full-only"><span class="k">Lift needed to break even</span><span class="v" id="o_be">0.63%</span></div>
       </div>
       <div class="chart" role="img" aria-label="Claimed lift, defensible benefit and fully loaded cost on one scale">
         <div class="brow"><div class="lab"><b>What most teams claim</b><span>The whole lift, as revenue</span></div><div class="track"><div class="fill raw" id="b_raw" style="width:100%"></div></div><span class="val" id="v_raw">$3.6M</span></div>
@@ -388,7 +390,7 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
       <p class="insight full-only" id="o_ins">Even after discounting for everything else that moved the number, this program returned <b>$3.15 for every $1</b>. It pays for itself at a <b>0.63% lift</b>, and you saw 2%.</p>
       <div class="levels">
         <div class="lv-row" role="list" aria-label="The five levels of the Phillips ROI Methodology"><span class="lv" role="listitem"><b>1</b>Reaction</span><span class="lv" role="listitem"><b>2</b>Learning</span><span class="lv ask" role="listitem"><b>3</b>Application</span><span class="lv on" role="listitem"><b>4</b>Impact</span><span class="lv on" role="listitem"><b>5</b>ROI</span></div>
-        <p>This tool proves <b>Impact</b> and <b>ROI</b>. The next thing your CRO will ask about is Level 3: did sellers actually change what they do? Most ROI cases skip that link.</p>
+        <p>This tool covers <b>Impact</b> and <b>ROI</b>. Your CRO's next question is usually Level 3: did sellers actually change what they do?</p>
       </div>
     </div>
   </div>
@@ -404,7 +406,7 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
     </div>
     <div class="panel note" id="walk">
       <h2><span class="full-only">Make the number land</span><span class="headline-only">What we'd go through</span></h2>
-      <p class="full-only" style="font-size:15.5px">The math is the easy part. How you frame it for your CRO and go-to-market leaders decides whether it gets you budget. I'm glad to walk through your readout with you: what it says, what it doesn't, and how I'd present it in the room.</p>
+      <p class="full-only" style="font-size:15.5px">The math is the easy part. How you frame it for your CRO decides whether it gets you budget. Grab 20 minutes with me, and I'll walk through your readout: what it says, what it doesn't, and how I'd present it in the room.</p>
       <div class="headline-only"><p style="font-size:15.5px;margin-bottom:12px">That's the headline. The numbers your CRO asks about next depend on things a calculator can't see, so they're better worked through together. In 20 minutes we'd cover:</p>
         <ol class="walk"><li>Payback and the break-even lift for this program</li><li>Whether your share and confidence numbers hold up when your CRO pushes on them</li><li>How I'd put it in front of your CRO</li></ol></div>
       <div class="btns"><a class="btn js-primary" href="https://www.linkedin.com/in/rob-gentile" target="_blank" rel="noopener">Message Rob to walk through it ↗</a><a class="btn ghost js-secondary" href="https://www.linkedin.com/in/rob-gentile" target="_blank" rel="noopener" hidden>Or message him on LinkedIn ↗</a></div>
@@ -423,8 +425,10 @@ a.co-mark:hover .wm{text-decoration:underline;text-underline-offset:4px}
 
 <footer class="method">
   <div class="inner">
-    <p><b>How the math works.</b> Raw lift = sellers × revenue per seller × lift. Each estimate of the program's share is multiplied by the estimator's confidence, and the lower of the sellers' and managers' adjusted figures counts. Defensible benefit = raw lift × that isolated share × gross margin. Cost = build and delivery + sellers × hours × loaded hourly cost. ROI = (benefit − cost) ÷ cost. Payback = cost ÷ monthly benefit. Break-even lift = the lift at which benefit equals cost.</p>
+    <details><summary>How the math works</summary>
+    <p>Raw lift = sellers × revenue per seller × lift. Each estimate of the program's share is multiplied by the estimator's confidence, and the lower of the sellers' and managers' adjusted figures counts. Defensible benefit = raw lift × that isolated share × gross margin. Cost = build and delivery + sellers × hours × loaded hourly cost. ROI = (benefit − cost) ÷ cost. Payback = cost ÷ monthly benefit. Break-even lift = the lift at which benefit equals cost.</p>
     <p>Isolation and the confidence adjustment follow the Phillips ROI Methodology from ROI Institute (Jack J. Phillips and Patti P. Phillips): adjust estimates for their potential error, choose the most conservative alternative, fully load the costs, and count only the first year of benefits.</p>
+    </details>
     <p>Nothing you type is sent or stored. © <span class="js-name">Rob Gentile</span> · <span class="js-co-foot">Hawk Enterprises</span></p>
   </div>
 </footer>
@@ -453,8 +457,8 @@ var ROB = {
   ],
   proof: [
     ["−10%", "churn within a year of a renewal program he led"],
-    ["+15%", "expansion revenue after an AI tool launch"],
-    ["+4%", "renewal uplift after a CPQ launch"]
+    ["+7%", "expansion revenue after an AI tool launch"],
+    ["+4%", "average uplift increase after a CPQ renewal launch"]
   ]
 };
 /* ------------------------------------------------------------------------------------------ */
@@ -534,7 +538,7 @@ var ROB = {
       var roi=(def-cost)/cost*100, bcr=def/cost;
       roiEl.textContent=Math.round(roi).toLocaleString("en-US")+"%";
       roiEl.className="v "+(roi>=0?"good":"bad");
-      $("o_bcr").textContent="Every $1 spent came back as $"+bcr.toFixed(2)+" in profit (benefit-cost ratio "+bcr.toFixed(2)+":1).";
+      $("o_bcr").textContent="Every $1 spent came back as $"+bcr.toFixed(2)+" in profit.";
       $("o_pay").textContent=def>0?(cost/(def/12)).toFixed(1)+" mo":"n/a";
     } else {
       roiEl.textContent="n/a"; roiEl.className="v"; $("o_bcr").textContent="Add the program's cost to see a return."; $("o_pay").textContent="n/a";
